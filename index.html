@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARMY News Myanmar</title>
+<style>
+body{margin:0;background:#f4effa;color:#29183e;font-family:system-ui,sans-serif}
+header{background:linear-gradient(120deg,#422074,#8152b8);color:white;padding:25px 18px}
+h1{font-size:28px;margin:8px 0}
+main{max-width:700px;margin:auto;padding:16px}
+button{background:white;color:#512a83;border:1px solid #d5c5e8;border-radius:22px;padding:10px 15px;margin:4px;cursor:pointer;font-size:15px}
+button.active{background:#6535a4;color:white}
+article{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #0001}
+small{color:#76549c}
+h2{font-size:20px;line-height:1.5}
+a{color:#542a88;text-decoration:none}
+nav{display:flex;flex-wrap:wrap}
+footer{font-size:13px;padding:18px}
+</style>
+</head>
+<body>
+<header>
+<div>💜 ARMY FAN NEWS</div>
+<h1>ARMY News Myanmar</h1>
+<div>BTS သတင်းနှင့် Update များ</div>
+</header>
+<main>
+<nav id="filters"></nav>
+<p id="status">သတင်းများ ရယူနေသည်...</p>
+<section id="news"></section>
+</main>
+<footer>Unofficial fan news. BTS သို့မဟုတ် HYBE ၏ တရားဝင် App မဟုတ်ပါ။</footer>
+<script>
+const cats=['All','BTS','RM','Jin','SUGA','J-Hope','Jimin','V','Jungkook','Concert','Music'];
+const labels={All:'အားလုံး',Concert:'ပွဲ',Music:'သီချင်း'};
+let items=[],active='All';
+const nav=document.getElementById('filters');
+function render(){
+ document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.cat===active));
+ const root=document.getElementById('news');
+ root.replaceChildren();
+ const filtered=items.filter(x=>active==='All'||x.category===active);
+ document.getElementById('status').textContent=filtered.length+' ပုဒ် · '+(window.updated||'');
+ filtered.forEach(x=>{
+ const a=document.createElement('article');
+ const s=document.createElement('small');
+ s.textContent=x.category+' · '+x.source+' · '+x.date;
+ const h=document.createElement('h2');
+ const link=document.createElement('a');
+ link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';
+ link.textContent=x.title;h.append(link);a.append(s,h);root.append(a);
+ });
+}
+cats.forEach(c=>{
+ const b=document.createElement('button');b.textContent=labels[c]||c;
+ b.dataset.cat=c;b.onclick=()=>{active=c;render()};nav.append(b);
+});
+fetch('news.json?t='+Date.now()).then(r=>{
+ if(!r.ok)throw Error();return r.json();
+}).then(d=>{items=d.items;window.updated=d.updated;render()})
+.catch(()=>{document.getElementById('status').textContent='သတင်းမရသေးပါ။ နောက်မှ ပြန်ဖွင့်ကြည့်ပါ။'});
+</script>
+</body>
+</html>
